@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rocm-llm-lab"
-version = "0.1.0"
-description = "Benchmark and LoRA fine-tuning toolkit for AMD ROCm GPUs (with CPU fallback)."
+version = "0.2.0"
+description = "Open-source GPU/CPU matmul, memory-bandwidth, and LoRA benchmarking CLI for ROCm, CUDA, and CPU baselines."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.8"
-authors = [{ name = "rocm-llm-lab contributors" }]
-keywords = ["rocm", "amd", "gpu", "benchmark", "lora", "fine-tuning", "pytorch"]
+authors = [{ name = "Nomica Studio", email = "founder@inces.biz.id" }]
+keywords = ["rocm", "cuda", "gpu", "benchmark", "lora", "llm-benchmark", "pytorch"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -29,8 +29,9 @@ dev = ["pytest>=7.0"]
 rocm-llm-lab = "rocm_llm_lab.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/example/rocm-llm-lab"
-Issues = "https://github.com/example/rocm-llm-lab/issues"
+Homepage = "https://inces.biz.id/docs#rocm-llm-lab"
+Repository = "https://github.com/mchr2314/rocm-llm-lab"
+Issues = "https://github.com/mchr2314/rocm-llm-lab/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

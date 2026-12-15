@@ -1,44 +1,34 @@
 # rocm-llm-lab
 
-A small, honest benchmarking and LoRA fine-tuning toolkit for evaluating
-**AMD ROCm GPUs** against CUDA/CPU baselines.
+Open-source CLI for measuring matrix-multiplication throughput, memory bandwidth, and small LoRA fine-tuning timings across AMD ROCm GPUs, NVIDIA CUDA GPUs, and CPU baselines. Maintained by [Nomica Studio](https://inces.biz.id).
 
-The goal of this project is practical: give developers a single command to
-(1) detect their accelerator, (2) measure raw matmul / memory-bandwidth
-throughput, and (3) run a short LoRA fine-tune so they can compare wall-clock
-training time across hardware. It is built to run on CPU for development and
-on GPU (ROCm or CUDA) for real workloads.
+Documentation: [inces.biz.id/docs#rocm-llm-lab](https://inces.biz.id/docs#rocm-llm-lab)
 
-## Why this needs a GPU
+## What it does
 
-LoRA fine-tuning and throughput benchmarking are compute-bound. On CPU the
-benchmark and fine-tune commands run, but at toy sizes. To get meaningful
-numbers — and to validate that the same code path works on AMD's ROCm stack —
-you need an actual AMD GPU (e.g. MI210/MI300 class on AMD Developer Cloud).
+- Detects the active compute device (`rocm`, `cuda`, or `cpu`) along with device name and memory.
+- Benchmarks FP32 and FP16 matrix multiplication (TFLOP/s) plus a memory-bandwidth copy probe, falling back to NumPy when PyTorch is not installed.
+- Runs a minimal LoRA fine-tuning loop on a compact character-level model so training wall-clock time and loss curves can be compared across machines.
+- Writes structured JSON reports via `--report <path>` for CI diffs and regression tracking.
 
-## Features
+## Hardware notes
 
-- **Device detection** — reports CUDA, ROCm (HIP), or CPU, with memory + name.
-- **Throughput benchmark** — FP32/FP16 matmul TFLOP/s and a memory-bandwidth
-  probe, with a NumPy fallback when PyTorch is absent.
-- **LoRA fine-tune** — minimal LoRA implementation over a tiny char-level model
-  so the training loop is easy to read and runs anywhere.
-- **JSON reports** — every run writes a machine-readable report for CI diffing.
-- **Tested + CI** — pytest suite runs on CPU in GitHub Actions.
+All commands and tests run on CPU out of the box, which makes the package easy to validate in local shells and CPU-only CI runners. Because CPU matrix sizes are small, actual accelerator comparisons require a machine with an AMD ROCm or NVIDIA CUDA GPU and the matching PyTorch wheel installed.
 
 ## Install
 
 ```bash
-git clone https://github.com/<you>/rocm-llm-lab.git
+git clone https://github.com/mchr2314/rocm-llm-lab.git
 cd rocm-llm-lab
 pip install -e .
 ```
 
-PyTorch is optional. For GPU runs install the matching build:
+PyTorch is optional. For GPU runs, install the build matching your driver stack:
 
 ```bash
 # AMD ROCm
 pip install torch --index-url https://download.pytorch.org/whl/rocm6.2
+
 # NVIDIA CUDA
 pip install torch --index-url https://download.pytorch.org/whl/cu124
 ```
@@ -46,28 +36,35 @@ pip install torch --index-url https://download.pytorch.org/whl/cu124
 ## Usage
 
 ```bash
-# 1. What am I running on?
+# Detect the active accelerator
 rocm-llm-lab device
 
-# 2. How fast is it?
+# Measure FP32 matmul throughput and memory bandwidth
 rocm-llm-lab bench --dtype fp32 --size 2048 --iters 20
 
-# 3. Train a tiny LoRA model and time it
+# Run a short LoRA fine-tune and save metrics as JSON
 rocm-llm-lab finetune --steps 200 --rank 8 --report runs/finetune.json
 ```
 
-All commands accept `--report <path>` to dump JSON.
+Every subcommand accepts `--report <path>` to save its output as JSON.
 
 ## Project layout
 
-```
+```text
 src/rocm_llm_lab/
-  device.py     device detection (cuda / rocm / cpu)
-  benchmark.py  matmul TFLOP/s + bandwidth probe
-  data.py       tiny char-level dataset
+  device.py     device detection (rocm / cuda / cpu)
+  benchmark.py  matmul TFLOP/s and memory-bandwidth probe
+  data.py       character-level training dataset
   finetune.py   minimal LoRA training loop
   cli.py        command-line entry point
-tests/          pytest suite (CPU-only, no GPU required)
+tests/          pytest suite (runs on CPU with no GPU required)
+```
+
+## Running tests
+
+```bash
+pip install -e ".[dev]"
+pytest -q
 ```
 
 ## License
